@@ -41,14 +41,40 @@ export function parseTitleAndHints(text, mode) {
   return { title, hints };
 }
 
-export function parseBatchBlocks(text, mode) {
-  const label = mode === "movie" ? "Movie: " : "Book: ";
-  const answerKey = mode === "movie" ? "movie" : "book";
-
+function blocksFromSeparators(text) {
   return text
     .split("---")
     .map((block) => block.trim())
-    .filter((block) => block.length > 0)
+    .filter((block) => block.length > 0);
+}
+
+function blocksFromTitleLines(text, mode) {
+  const titleLine = mode === "movie" ? /^Movie:/gim : /^Book:/gim;
+  const matches = [...text.matchAll(titleLine)];
+  if (matches.length <= 1) return [];
+
+  const blocks = [];
+  for (let i = 0; i < matches.length; i++) {
+    const start = matches[i].index;
+    const end =
+      i + 1 < matches.length ? matches[i + 1].index : text.length;
+    blocks.push(text.slice(start, end).trim());
+  }
+  return blocks;
+}
+
+export function parseBatchBlocks(text, mode) {
+  const answerKey = mode === "movie" ? "movie" : "book";
+
+  let rawBlocks = blocksFromSeparators(text);
+  if (rawBlocks.length < 3) {
+    rawBlocks = blocksFromTitleLines(text, mode);
+  }
+  if (rawBlocks.length === 0 && text.trim()) {
+    rawBlocks = [text.trim()];
+  }
+
+  return rawBlocks
     .map((block) => {
       const { title, hints } = parseTitleAndHints(block, mode);
       return { [answerKey]: title, hints };

@@ -4,28 +4,33 @@ import GradientBackground from "../components/GradientBackground";
 import { GAME_MODES } from "../config/gameModes";
 import {
   HomeContainer,
+  HomeLogo,
   HomeTitle,
   HomeSubtitle,
   ModeGrid,
   ModeCard,
-  ModeCardTitle,
-  ModeCardText,
+  ModeCardIcon,
 } from "../styles/GlobalStyles";
 
 export default function HomePage() {
   return (
     <HomeContainer>
       <GradientBackground color1="#134074" color2="#7899D4" />
+      <HomeLogo
+        src={require("../assets/sherlock.png")}
+        alt="Guess by hints"
+      />
       <HomeTitle>Guess by hints</HomeTitle>
-      <HomeSubtitle>Pick a category — hints get easier until you guess the title.</HomeSubtitle>
+      <HomeSubtitle>
+        Don't worry, the hints will get more helpful the more often you guess
+        incorrectly
+      </HomeSubtitle>
       <ModeGrid>
-        <ModeCard as={Link} to={GAME_MODES.movie.path}>
-          <ModeCardTitle>Movie</ModeCardTitle>
-          <ModeCardText>Film titles from cryptic to obvious hints.</ModeCardText>
+        <ModeCard as={Link} to={GAME_MODES.movie.path} aria-label="Movie game">
+          <ModeCardIcon aria-hidden>🎬</ModeCardIcon>
         </ModeCard>
-        <ModeCard as={Link} to={GAME_MODES.book.path}>
-          <ModeCardTitle>Book</ModeCardTitle>
-          <ModeCardText>Classic and popular books, same scoring rules.</ModeCardText>
+        <ModeCard as={Link} to={GAME_MODES.book.path} aria-label="Book game">
+          <ModeCardIcon aria-hidden>📖</ModeCardIcon>
         </ModeCard>
       </ModeGrid>
     </HomeContainer>

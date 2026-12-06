@@ -1,5 +1,9 @@
 import { getRoundAndHints } from "../api";
 import { getModeConfig } from "../config/gameModes";
+import {
+  MAX_WRONG_GUESSES,
+  pointsForCorrectRound,
+} from "../config/gameConstants";
 import { titlesMatch } from "./stringUtils";
 
 export const handleNewHint = (hintIndex, setHintIndex, hints) => {
@@ -17,8 +21,11 @@ export const takeGuess = (gameState, mode) => {
   const answer = getAnswer(gameState.roundData, mode);
   if (titlesMatch(gameState.guess, answer)) {
     gameState.setIsGuessCorrect(true);
-    const newScore = gameState.score + 30 - (gameState.hintIndex + 1) * 5;
-    gameState.setScore(newScore);
+    const points = pointsForCorrectRound(
+      gameState.hintIndex,
+      gameState.remainingNumberOfGuesses
+    );
+    gameState.setScore(gameState.score + points);
     gameState.setItemsGuessed(gameState.itemsGuessed + 1);
     gameState.setRoundsPlayed(gameState.roundsPlayed + 1);
 
@@ -29,18 +36,16 @@ export const takeGuess = (gameState, mode) => {
   }
 
   gameState.setIsGuessCorrect(false);
-  if (gameState.remainingNumberOfGuesses > 0) {
-    gameState.setRemainingNumberOfGuesses(
-      gameState.remainingNumberOfGuesses - 1
-    );
-  }
+  const nextRemaining = gameState.remainingNumberOfGuesses - 1;
+  gameState.setRemainingNumberOfGuesses(Math.max(0, nextRemaining));
+
   setTimeout(() => {
-    if (gameState.remainingNumberOfGuesses <= 1) {
+    if (nextRemaining <= 0) {
       gameState.setRoundsPlayed(gameState.roundsPlayed + 1);
       setTimeout(() => {
         gameState.setIsGuessCorrect(null);
         gameState.setScore(0);
-        resetGame(true, gameState, mode);
+        resetGame(false, gameState, mode);
       }, 3000);
     } else {
       gameState.setIsGuessCorrect(null);
@@ -51,15 +56,7 @@ export const takeGuess = (gameState, mode) => {
 
 export const skipRound = (gameState, mode) => {
   gameState.setRoundsPlayed(gameState.roundsPlayed + 1);
-  gameState.setScore(0);
-  resetGame(true, gameState, mode);
-};
-
-/** After all hints are visible, show the answer then load the next round. */
-export const advanceAfterAllHintsRevealed = (gameState, mode) => {
-  gameState.setRoundsPlayed(gameState.roundsPlayed + 1);
-  gameState.setScore(0);
-  resetGame(true, gameState, mode);
+  resetGame(false, gameState, mode);
 };
 
 export const resetGame = async (resetScore, gameState, mode) => {
@@ -69,13 +66,22 @@ export const resetGame = async (resetScore, gameState, mode) => {
   gameState.setHintIndex(0);
   gameState.setIsGuessCorrect(null);
   gameState.setGuess("");
-  gameState.setRemainingNumberOfGuesses(3);
+  gameState.setRemainingNumberOfGuesses(MAX_WRONG_GUESSES);
 
-  let data = await getRoundAndHints(mode);
+  gameState.setRoundData(null);
+  gameState.setLoadingStatus("Getting ready…");
+
+  let data = await getRoundAndHints(mode, gameState.setLoadingStatus);
   if (!data) {
-    data = await getRoundAndHints(mode);
+    gameState.setLoadingStatus("Retrying…");
+    data = await getRoundAndHints(mode, gameState.setLoadingStatus);
   }
   if (data) {
     gameState.setRoundData(data);
+    gameState.setLoadingStatus(null);
+  } else {
+    gameState.setLoadingStatus(
+      "Could not load a round. Add ?demo=1 to the URL for offline sample data, or check app/.env."
+    );
   }
 };

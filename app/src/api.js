@@ -1,4 +1,5 @@
 import axios from "axios";
+import { DEMO_ROUNDS } from "./data/demoRounds";
 import { normalizeTitle } from "./utils/stringUtils";
 import {
   extractGeminiText,
@@ -32,6 +33,26 @@ const makeGeminiRequest = async (requestBody) => {
     },
   });
 };
+
+/** How many rounds one batch AI request tries to generate. */
+export const ROUND_BATCH_SIZE = 8;
+
+export function isDemoMode() {
+  if (process.env.REACT_APP_DEMO_MODE === "true") return true;
+  if (typeof window !== "undefined") {
+    return new URLSearchParams(window.location.search).get("demo") === "1";
+  }
+  return false;
+}
+
+function shuffleDemoRounds(mode) {
+  const rounds = [...DEMO_ROUNDS[mode]];
+  for (let i = rounds.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [rounds[i], rounds[j]] = [rounds[j], rounds[i]];
+  }
+  return rounds.slice(0, ROUND_BATCH_SIZE);
+}
 
 const queues = {
   movie: [],
@@ -115,19 +136,51 @@ async function getMultiple(mode) {
   }
 }
 
-export async function getRoundAndHints(mode) {
-  const answerKey = mode === "movie" ? "movie" : "book";
+export async function getRoundAndHints(mode, onStatus) {
+  const say = (message) => {
+    if (onStatus) onStatus(message);
+  };
 
-  if (queues[mode].length <= 2) {
-    const fresh = await getMultiple(mode);
-    const unused = fresh.filter((item) => {
-      const title = item[answerKey];
-      return !usedTitles[mode].has(normalizeTitle(title));
-    });
-    queues[mode].push(...unused);
+  const answerKey = mode === "movie" ? "movie" : "book";
+  const modeLabel = mode === "movie" ? "movies" : "books";
+  const queueBefore = queues[mode].length;
+
+  if (queueBefore === 0) {
+    if (isDemoMode()) {
+      say(`Demo mode: loading ${ROUND_BATCH_SIZE} sample ${modeLabel} (no API)…`);
+      queues[mode].push(...shuffleDemoRounds(mode));
+      say(`Ready — ${queues[mode].length} demo round(s) queued`);
+    } else {
+      say(
+        `Asking the AI for ${ROUND_BATCH_SIZE} ${modeLabel} (this can take 15–30 seconds)…`
+      );
+      say("Waiting for the AI's answer…");
+
+      const fresh = await getMultiple(mode);
+
+      say("Turning the response into titles and hints…");
+      const unused = fresh.filter((item) => {
+        const title = item[answerKey];
+        return !usedTitles[mode].has(normalizeTitle(title));
+      });
+      queues[mode].push(...unused);
+
+      if (unused.length > 0) {
+        say(
+          `Ready — loaded ${unused.length} round(s) for the next ${unused.length} games`
+        );
+      } else {
+        say("Batch didn't parse cleanly — trying one round at a time…");
+      }
+    }
+  } else {
+    say(
+      `Using a prepared round (${queueBefore} left in this batch, no AI call)…`
+    );
   }
 
   if (queues[mode].length > 0) {
+    say("Setting up your guessing round…");
     const item = queues[mode].shift();
     const title = item[answerKey];
     usedTitles[mode].add(normalizeTitle(title));
@@ -137,7 +190,19 @@ export async function getRoundAndHints(mode) {
     return item;
   }
 
+  if (isDemoMode()) {
+    say("Reloading demo rounds…");
+    queues[mode].push(...shuffleDemoRounds(mode));
+    if (queues[mode].length > 0) {
+      return queues[mode].shift();
+    }
+    return null;
+  }
+
   try {
+    say(`Asking the AI for a single ${mode === "movie" ? "movie" : "book"}…`);
+    say("Waiting for the AI's answer…");
+
     const response = await makeGeminiRequest({
       contents: [{ parts: [{ text: PROMPTS[mode].single }] }],
       generationConfig: {
@@ -147,15 +212,18 @@ export async function getRoundAndHints(mode) {
       },
     });
 
+    say("Formatting hints for the game…");
     const result = extractGeminiText(response.data);
     const { title, hints } = parseTitleAndHints(result, mode);
     if (!title || hints.length < 5) {
+      say("Could not read the AI response — please try again.");
       return null;
     }
 
     return { [answerKey]: title, hints };
   } catch (error) {
     console.error(`Error fetching ${mode} and hints:`, error);
+    say("AI request failed — check your connection or API key.");
     return null;
   }
 }

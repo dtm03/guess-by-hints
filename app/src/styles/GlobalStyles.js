@@ -2,12 +2,54 @@ import styled from "styled-components";
 
 export const Container = styled.div`
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: ${(props) => props.justifyContent || "flex-start"};
   align-items: center;
   position: relative;
   overflow: hidden;
+`;
+
+export const GameMain = styled.main`
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 88px 16px 64px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+
+  @media (max-width: 480px) {
+    padding: 72px 12px 56px;
+  }
+`;
+
+export const GameStatus = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 16px;
+  flex-shrink: 0;
+`;
+
+export const GamePlayColumn = styled.div`
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  min-height: min(420px, 55vh);
+  padding: 12px 0 16px;
+  box-sizing: border-box;
 `;
 
 export const Title = styled.div`
@@ -24,33 +66,45 @@ export const Title = styled.div`
 `;
 
 export const Score = styled.h1`
-  font-size: 64px;
+  font-size: clamp(2rem, 8vw, 3rem);
   font-weight: 800;
   color: #d5d0cd;
   font-family: "Mulish", sans-serif;
-  margin-top: 200px;
-  margin-bottom: 8px;
-
-  @media (max-width: 480px) {
-    font-size: 36px;
-    margin-top: 100px;
-  }
+  margin: 0 0 4px;
+  line-height: 1;
+  flex-shrink: 0;
 `;
 
 export const RemainingGuesses = styled.p`
-  font-size: 12px;
+  font-size: 14px;
+  color: #d5d0cd;
+  font-family: "Mulish", sans-serif;
+  font-weight: 600;
+  margin: 0;
+  flex-shrink: 0;
+
+  @media (max-width: 480px) {
+    font-size: 13px;
+  }
+`;
+
+export const HintsMeta = styled.p`
+  font-size: 14px;
   color: #d5d0cd;
   font-family: "Mulish", sans-serif;
   font-weight: 400;
+  margin: 0;
+  opacity: 0.95;
+  flex-shrink: 0;
 
   @media (max-width: 480px) {
-    font-size: 11px;
+    font-size: 13px;
   }
 `;
 
 export const AnswerReveal = styled.p`
-  margin-top: 16px;
-  font-size: 20px;
+  margin: 12px 0 20px;
+  font-size: 18px;
   color: #fff;
   font-family: "Mulish", sans-serif;
   font-weight: 700;
@@ -65,18 +119,26 @@ export const AnswerReveal = styled.p`
 
 export const MovieReveal = AnswerReveal;
 
+export const HintList = styled.div`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.8vh, 20px);
+  margin: 0;
+  flex-shrink: 0;
+`;
+
 export const Hint = styled.p`
-  font-size: 16px;
-  margin-top: 24px;
+  font-size: clamp(14px, 2vh, 16px);
+  margin: 0;
   color: #fff;
   font-family: "Mulish", sans-serif;
   text-align: center;
-  padding: 0 20px;
+  line-height: 1.45;
+  padding: 0 12px;
 
   @media (max-width: 480px) {
-    font-size: 14px;
-    margin-top: 16px;
-    padding: 0 25px;
+    line-height: 1.4;
   }
 `;
 
@@ -88,12 +150,13 @@ export const GuessInputContainer = styled.div`
   padding: 5px 5px 5px 24px;
   border-radius: 40px;
   background-color: #fff;
-  margin: 40px 12px 64px 12px;
+  margin: 0 12px;
   width: 90%;
   max-width: 400px;
+  flex-shrink: 0;
 
   @media (max-width: 480px) {
-    margin: 25px 20px 20px 20px;
+    margin: 0 12px;
     padding: 5px 10px 5px 16px;
     width: 80%;
     max-width: 280px;
@@ -110,7 +173,11 @@ export const Button = styled.button`
   border-radius: ${(props) => props.borderRadius || "40px"};
   padding: ${(props) => props.padding || "15px 25px"};
   font-size: ${(props) => props.fontSize || "18px"};
-  font-family: "Mulish", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "Mulish",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-weight: 800;
   cursor: pointer;
   margin-top: ${(props) => props.marginTop || "40px"};
@@ -139,7 +206,11 @@ export const GuessInput = styled.input`
   flex: 1;
   font-size: 16px;
   color: #738296;
-  font-family: "Mulish", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "Mulish",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   border: none;
   outline: none;
   background: transparent;
@@ -162,42 +233,43 @@ export const LoadingContainer = styled(Container)`
   justify-content: center;
 `;
 
-export const LoadingSpinner = styled.div`
-  width: 50px;
-  height: 50px;
-  border: 3px solid #ffffff33;
-  border-top: 3px solid #ffffff;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
+export const LoadingMessage = styled.p`
+  margin: 0 24px;
+  max-width: 28rem;
+  color: #fff;
+  font-family: "Mulish", sans-serif;
+  font-size: clamp(1rem, 3.5vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  z-index: 1;
+`;
 
-  @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-
-  @media (max-width: 480px) {
-    width: 40px;
-    height: 40px;
-    border-width: 2px;
-  }
+export const LoadingSubtext = styled.p`
+  margin: 16px 24px 0;
+  max-width: 26rem;
+  color: #d5d0cd;
+  font-family: "Mulish", sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  text-align: center;
+  z-index: 1;
+  opacity: 0.95;
 `;
 
 export const StatsBar = styled.div`
   position: absolute;
-  top: 20px;
-  left: 20px;
-  right: 20px;
+  top: 12px;
+  left: 16px;
+  right: 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
-  border-radius: 64px;
-  padding: 10px 64px;
+  border-radius: 40px;
+  padding: 8px 24px;
   color: #fff;
   font-family: "Mulish", sans-serif;
   font-weight: 600;
@@ -205,10 +277,10 @@ export const StatsBar = styled.div`
   z-index: 10;
 
   @media (max-width: 480px) {
-    padding: 6px 30px;
+    padding: 6px 16px;
     font-size: 11px;
-    border-radius: 36px;
-    top: 10px;
+    border-radius: 28px;
+    top: 8px;
     left: 10px;
     right: 10px;
   }
@@ -216,10 +288,13 @@ export const StatsBar = styled.div`
 
 export const StatItem = styled.div`
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   text-align: center;
+  min-width: 0;
 
   &.title-with-icon {
     flex-direction: row;
@@ -273,6 +348,15 @@ export const StatValue = styled.span`
   }
 `;
 
+export const StatValueScore = styled(StatValue)`
+  font-size: 22px;
+  color: #d5d0cd;
+
+  @media (max-width: 480px) {
+    font-size: 18px;
+  }
+`;
+
 export const StyledAvatar = styled.img`
   width: 80px;
   height: 80px;
@@ -288,17 +372,25 @@ export const StyledAvatar = styled.img`
 
 export const ButtonGroup = styled.div`
   display: flex;
-  gap: 15px;
-  margin-top: 20px;
+  gap: 12px;
+  margin: 0;
+  flex-shrink: 0;
+
+  button {
+    margin-top: 0 !important;
+    padding: 12px 20px;
+    font-size: 16px;
+  }
 
   @media (max-width: 480px) {
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     max-width: 200px;
-    margin-top: 15px;
+    margin-top: 10px;
 
     button {
-      margin-top: 0 !important;
+      padding: 10px 18px;
+      font-size: 14px;
     }
   }
 `;
@@ -307,6 +399,16 @@ export const HomeContainer = styled(Container)`
   justify-content: center;
   padding: 24px;
   box-sizing: border-box;
+`;
+
+export const HomeLogo = styled.img`
+  width: clamp(80px, 20vw, 120px);
+  height: clamp(80px, 20vw, 120px);
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 0 16px;
+  z-index: 1;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
 `;
 
 export const HomeTitle = styled.h1`
@@ -325,7 +427,6 @@ export const HomeSubtitle = styled.p`
   color: #d5d0cd;
   font-family: "Mulish", sans-serif;
   text-align: center;
-  max-width: 420px;
   margin: 0 0 40px;
   z-index: 1;
   line-height: 1.5;
@@ -333,8 +434,8 @@ export const HomeSubtitle = styled.p`
 
 export const ModeGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(2, minmax(140px, 220px));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(120px, 180px));
+  gap: 16px;
   z-index: 1;
 
   @media (max-width: 480px) {
@@ -345,15 +446,21 @@ export const ModeGrid = styled.div`
 `;
 
 export const ModeCard = styled.div`
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-decoration: none;
+  aspect-ratio: 1;
   background: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 20px;
-  padding: 24px 20px;
+  border-radius: 16px;
+  box-sizing: border-box;
+  padding: 8px;
   color: #fff;
-  transition: transform 0.2s ease, background 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
   cursor: pointer;
 
   &:hover {
@@ -362,19 +469,34 @@ export const ModeCard = styled.div`
   }
 `;
 
-export const ModeCardTitle = styled.h2`
-  margin: 0 0 8px;
-  font-size: 1.5rem;
-  font-family: "Mulish", sans-serif;
-  font-weight: 800;
+export const ModeCardIcon = styled.span`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(2.25rem, 7vw, 3rem);
+  line-height: 1;
 `;
 
-export const ModeCardText = styled.p`
-  margin: 0;
-  font-size: 0.9rem;
+export const DemoBanner = styled.div`
+  position: absolute;
+  top: 52px;
+  left: 16px;
+  right: 16px;
+  z-index: 12;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
   font-family: "Mulish", sans-serif;
-  opacity: 0.9;
-  line-height: 1.4;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.35;
+
+  @media (max-width: 480px) {
+    top: 44px;
+    font-size: 11px;
+  }
 `;
 
 export const BackLink = styled.a`

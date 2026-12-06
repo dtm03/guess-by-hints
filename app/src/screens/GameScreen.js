@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import GradientBackground from "../components/GradientBackground";
 import GuessInput from "../components/GuessInput";
@@ -7,36 +7,39 @@ import {
   takeGuess,
   resetGame,
   skipRound,
-  advanceAfterAllHintsRevealed,
 } from "../utils/gameUtils";
 import { useGameState } from "../hooks/useGameState";
 import { getModeConfig } from "../config/gameModes";
+import { ROUND_BATCH_SIZE, isDemoMode } from "../api";
+import { HINTS_PER_ROUND, MAX_WRONG_GUESSES } from "../config/gameConstants";
 import {
   Container,
-  Score,
+  GameMain,
   RemainingGuesses,
+  HintsMeta,
+  GameStatus,
+  GamePlayColumn,
   AnswerReveal,
   Hint,
+  HintList,
   Button,
   LoadingContainer,
-  LoadingSpinner,
+  LoadingMessage,
+  LoadingSubtext,
   StatsBar,
   StatItem,
   StatLabel,
   StatValue,
+  StatValueScore,
   ButtonGroup,
-  StyledAvatar,
   BackLink,
+  DemoBanner,
 } from "../styles/GlobalStyles";
 
 export default function GameScreen({ mode = "movie" }) {
+  const demo = isDemoMode();
   const config = getModeConfig(mode);
   const gameState = useGameState();
-
-  const roundKeyRef = useRef(null);
-  const advanceTimerRef = useRef(null);
-  const gameStateRef = useRef(gameState);
-  gameStateRef.current = gameState;
 
   useEffect(() => {
     resetGame(true, gameState, mode);
@@ -44,47 +47,34 @@ export default function GameScreen({ mode = "movie" }) {
 
   const roundData = gameState.roundData;
   const answer = roundData?.[config.answerKey];
-  const maxHints = roundData?.hints?.length ?? 5;
+  const maxHints = roundData?.hints?.length ?? HINTS_PER_ROUND;
+  const hintsRevealed = gameState.hintIndex + 1;
   const allHintsShown = gameState.hintIndex >= maxHints - 1;
   const isLastGuess =
     gameState.remainingNumberOfGuesses === 0 &&
     gameState.isGuessCorrect === false;
-  const revealAnswerAfterAllHints =
-    Boolean(roundData) &&
-    allHintsShown &&
-    gameState.isGuessCorrect === null;
-  const showAnswer = isLastGuess || revealAnswerAfterAllHints;
-
-  useEffect(() => {
-    roundKeyRef.current = null;
-    if (advanceTimerRef.current) {
-      clearTimeout(advanceTimerRef.current);
-      advanceTimerRef.current = null;
-    }
-  }, [answer]);
-
-  useEffect(() => {
-    if (!revealAnswerAfterAllHints || !answer) return;
-    if (roundKeyRef.current === answer) return;
-    roundKeyRef.current = answer;
-
-    advanceTimerRef.current = setTimeout(() => {
-      advanceAfterAllHintsRevealed(gameStateRef.current, mode);
-    }, 3000);
-
-    return () => {
-      if (advanceTimerRef.current) {
-        clearTimeout(advanceTimerRef.current);
-        advanceTimerRef.current = null;
-      }
-    };
-  }, [revealAnswerAfterAllHints, answer, mode]);
+  const showAnswer = isLastGuess;
+  const canPlay = !showAnswer;
 
   if (!roundData) {
+    const status =
+      gameState.loadingStatus ?? "Loading your next round…";
+
     return (
       <LoadingContainer>
         <GradientBackground color1="#134074" color2="#7899D4" />
-        <LoadingSpinner />
+        <LoadingMessage key={status}>{status}</LoadingMessage>
+        <LoadingSubtext>
+          We load {ROUND_BATCH_SIZE} rounds per AI request. You play through
+          those first; the next batch starts only when the queue is empty.
+          {!demo && (
+            <>
+              {" "}
+              Designing without API? Open{" "}
+              <code>?demo=1</code> (e.g. /movie?demo=1).
+            </>
+          )}
+        </LoadingSubtext>
       </LoadingContainer>
     );
   }
@@ -108,16 +98,20 @@ export default function GameScreen({ mode = "movie" }) {
         }
       />
 
+      {demo && (
+        <DemoBanner>
+          Demo mode — sample data, no API. Score still stacks across rounds.
+        </DemoBanner>
+      )}
+
       <StatsBar>
         <StatItem>
           <StatLabel>{config.statLabel}</StatLabel>
           <StatValue>{gameState.itemsGuessed}</StatValue>
         </StatItem>
         <StatItem>
-          <StyledAvatar
-            src={require("../assets/sherlock.png")}
-            alt="Sherlock"
-          />
+          <StatLabel>Points</StatLabel>
+          <StatValueScore>{gameState.score}</StatValueScore>
         </StatItem>
         <StatItem>
           <StatLabel>Rounds Played</StatLabel>
@@ -125,57 +119,73 @@ export default function GameScreen({ mode = "movie" }) {
         </StatItem>
       </StatsBar>
 
-      <Score>{gameState.score}</Score>
+      <GameMain>
+        {showAnswer ? (
+          <AnswerReveal>You should have guessed: {answer}</AnswerReveal>
+        ) : (
+          <GameStatus>
+            <RemainingGuesses>
+              Wrong guesses left: {gameState.remainingNumberOfGuesses} /{" "}
+              {MAX_WRONG_GUESSES}
+            </RemainingGuesses>
+            <HintsMeta>
+              Hints revealed: {hintsRevealed} / {maxHints}
+            </HintsMeta>
+          </GameStatus>
+        )}
 
-      {showAnswer ? (
-        <AnswerReveal>
-          {revealAnswerAfterAllHints
-            ? `The answer is: ${answer}`
-            : `You should have guessed: ${answer}`}
-        </AnswerReveal>
-      ) : (
-        <RemainingGuesses>
-          Remaining Guesses: {gameState.remainingNumberOfGuesses}
-        </RemainingGuesses>
-      )}
+        {canPlay && (
+          <GamePlayColumn>
+            <GuessInput
+              guess={gameState.guess}
+              setGuess={gameState.setGuess}
+              takeGuess={() => takeGuess(gameState, mode)}
+            />
 
-      {!revealAnswerAfterAllHints && (
-        <GuessInput
-          guess={gameState.guess}
-          setGuess={gameState.setGuess}
-          takeGuess={() => takeGuess(gameState, mode)}
-        />
-      )}
+            <HintList>
+              {roundData.hints
+                ?.slice(0, hintsRevealed)
+                .filter((hint) => hint?.trim())
+                .map((hint, index) => (
+                  <Hint key={index}>
+                    Hint {index + 1}: {hint}
+                  </Hint>
+                ))}
+            </HintList>
 
-      {roundData.hints
-        ?.slice(0, gameState.hintIndex + 1)
-        .filter((hint) => hint?.trim())
-        .map((hint, index) => (
-          <Hint key={index}>
-            Hint {index + 1}: {hint}
-          </Hint>
-        ))}
+            <ButtonGroup>
+              {!allHintsShown && (
+                <Button
+                  onClick={() =>
+                    handleNewHint(
+                      gameState.hintIndex,
+                      gameState.setHintIndex,
+                      roundData.hints
+                    )
+                  }
+                >
+                  New Hint
+                </Button>
+              )}
+              <Button onClick={() => skipRound(gameState, mode)}>
+                {config.skipLabel}
+              </Button>
+            </ButtonGroup>
+          </GamePlayColumn>
+        )}
 
-      {!revealAnswerAfterAllHints && (
-        <ButtonGroup>
-          {!allHintsShown && (
-            <Button
-              onClick={() =>
-                handleNewHint(
-                  gameState.hintIndex,
-                  gameState.setHintIndex,
-                  roundData.hints
-                )
-              }
-            >
-              New Hint
-            </Button>
-          )}
-          <Button onClick={() => skipRound(gameState, mode)}>
-            {config.skipLabel}
-          </Button>
-        </ButtonGroup>
-      )}
+        {showAnswer && (
+          <HintList>
+            {roundData.hints
+              ?.filter((hint) => hint?.trim())
+              .map((hint, index) => (
+                <Hint key={index}>
+                  Hint {index + 1}: {hint}
+                </Hint>
+              ))}
+          </HintList>
+        )}
+      </GameMain>
 
       <BackLink as={Link} to="/">
         ← Choose movie or book
