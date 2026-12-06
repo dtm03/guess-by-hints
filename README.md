@@ -1,31 +1,53 @@
-# Guess by hints
+# Guess the Movie - React Web App
 
-React guessing games: pick **movie** or **book**, get hints until you guess the title.
+A movie guessing game converted from React Native to React web application.
 
-## Deploy (recommended — one URL with chooser)
+## Features
 
-Use the unified app in [`app/`](app/):
+- Interactive movie guessing game with hints
+- Score tracking and statistics
+- Local storage for persistent data
+- Responsive design with gradient backgrounds
+- Integration with Google Gemini (via Vercel serverless proxy) for movie generation
+- Normalization of guesses to make sure all correct guesses are recognized
 
-| URL path | What                 |
-| -------- | -------------------- |
-| `/`      | Choose movie or book |
-| `/movie` | Movie game           |
-| `/book`  | Book game            |
+## Setup
 
-### Run locally
+1. Install dependencies:
 
-```bash
-cd app
-npm install
-cp .env.example .env
-# REACT_APP_GEMINI_API_KEY=...  (direct Gemini calls in development)
-npm start
-```
+   ```bash
+   npm install
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) — start page, then pick a mode.
+2. Create a `.env` file based on `.env.example`:
 
-**Design without API:** [http://localhost:3000/movie?demo=1](http://localhost:3000/movie?demo=1) or `/book?demo=1` uses built-in sample rounds (no Gemini calls). Or set `REACT_APP_DEMO_MODE=true` in `app/.env`.
+   ```bash
+   cp .env.example .env
+   ```
 
-## Legacy standalone apps
+3. Add your Gemini API key to the `.env` file:
 
-[`movie/`](movie/) and [`book/`](book/) are the earlier split apps (each its own CRA + Vercel root). Kept for reference; **`app/` is what you should deploy** for one combined experience.
+   ```
+   REACT_APP_GEMINI_API_KEY=your_actual_api_key_here
+   ```
+
+4. Start the development server:
+   ```bash
+   npm start
+   ```
+
+## Technologies Used
+
+- React 18
+- React Router DOM
+- Styled Components
+- Axios (for API calls)
+- Google Gemini API
+
+## Game Rules
+
+- Guess the movie based on hints
+- Start with the most challenging hint, get easier hints as you progress
+- Score: 30 points minus 5 points per hint used
+- You have 3 guesses per movie
+- Stats are saved locally in your browser
