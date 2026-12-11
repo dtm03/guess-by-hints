@@ -396,8 +396,9 @@ export const ButtonGroup = styled.div`
 `;
 
 export const HomeContainer = styled(Container)`
-  justify-content: center;
-  padding: 24px;
+  justify-content: safe center;
+  overflow: auto;
+  padding: 24px 24px 32px;
   box-sizing: border-box;
 `;
 
@@ -422,14 +423,35 @@ export const HomeTitle = styled.h1`
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
 `;
 
-export const HomeSubtitle = styled.p`
-  font-size: 1rem;
-  color: #d5d0cd;
-  font-family: "Mulish", sans-serif;
-  text-align: center;
-  margin: 0 0 40px;
+export const HowTo = styled.section`
+  width: min(100%, 28rem);
+  margin: 0 0 28px;
+  padding: 14px 18px;
+  box-sizing: border-box;
   z-index: 1;
-  line-height: 1.5;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 16px;
+
+  @media (max-width: 480px) {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+  }
+`;
+
+export const HowToList = styled.ol`
+  margin: 0;
+  padding-left: 1.25rem;
+  color: #f3f0ee;
+  font-family: "Mulish", sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  text-align: left;
+
+  li + li {
+    margin-top: 8px;
+  }
 `;
 
 export const ModeGrid = styled.div`
@@ -437,11 +459,10 @@ export const ModeGrid = styled.div`
   grid-template-columns: repeat(2, minmax(120px, 180px));
   gap: 16px;
   z-index: 1;
+  width: min(100%, 376px);
 
   @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-    width: 100%;
-    max-width: 280px;
+    gap: 12px;
   }
 `;
 
