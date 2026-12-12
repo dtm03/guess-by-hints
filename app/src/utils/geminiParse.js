@@ -1,7 +1,7 @@
-/** Text from all content parts (Gemini may split or add thinking metadata). */
+import { HINTS_PER_ROUND } from "../config/gameConstants";
+
 export function extractGeminiText(data) {
-  const parts = data?.candidates?.[0]?.content?.parts;
-  if (!parts?.length) return "";
+  const parts = data?.candidates?.[0]?.content?.parts ?? [];
   return parts
     .map((part) => part.text)
     .filter(Boolean)
@@ -16,71 +16,45 @@ function cleanLine(line) {
     .trim();
 }
 
-export function parseTitleAndHints(text, mode) {
-  const titlePrefix = mode === "movie" ? /^Movie:\s*/i : /^Book:\s*/i;
-  const lines = text
-    .split("\n")
-    .map(cleanLine)
-    .filter((line) => line.length > 0);
-
+export function parseRound(text, mode) {
+  const titlePrefix = new RegExp(`^${mode}:\\s*`, "i");
   let title = "";
   const hints = [];
 
-  for (const line of lines) {
+  for (const line of text.split("\n").map(cleanLine)) {
     if (titlePrefix.test(line)) {
       title = line.replace(titlePrefix, "").trim();
       continue;
     }
-    const hintMatch = line.match(/^Hint\s*(\d+)\s*:\s*(.*)$/i);
-    if (hintMatch) {
-      const body = hintMatch[2].trim();
-      if (body) hints.push(body);
-    }
+    const hint = line.match(/^Hint\s*\d+\s*:\s*(.*)$/i)?.[1].trim();
+    if (hint) hints.push(hint);
   }
 
-  return { title, hints };
+  return title && hints.length >= HINTS_PER_ROUND ? { title, hints } : null;
 }
 
 function blocksFromSeparators(text) {
   return text
     .split("---")
     .map((block) => block.trim())
-    .filter((block) => block.length > 0);
+    .filter(Boolean);
 }
 
 function blocksFromTitleLines(text, mode) {
-  const titleLine = mode === "movie" ? /^Movie:/gim : /^Book:/gim;
-  const matches = [...text.matchAll(titleLine)];
-  if (matches.length <= 1) return [];
-
-  const blocks = [];
-  for (let i = 0; i < matches.length; i++) {
-    const start = matches[i].index;
-    const end =
-      i + 1 < matches.length ? matches[i + 1].index : text.length;
-    blocks.push(text.slice(start, end).trim());
-  }
-  return blocks;
+  const starts = [...text.matchAll(new RegExp(`^${mode}:`, "gim"))].map(
+    (match) => match.index,
+  );
+  if (starts.length <= 1) return [];
+  return starts.map((start, i) => text.slice(start, starts[i + 1]).trim());
 }
 
-export function parseBatchBlocks(text, mode) {
-  const answerKey = mode === "movie" ? "movie" : "book";
-
-  let rawBlocks = blocksFromSeparators(text);
-  if (rawBlocks.length < 3) {
-    rawBlocks = blocksFromTitleLines(text, mode);
+export function parseBatch(text, mode) {
+  let blocks = blocksFromSeparators(text);
+  if (blocks.length < 3) {
+    blocks = blocksFromTitleLines(text, mode);
   }
-  if (rawBlocks.length === 0 && text.trim()) {
-    rawBlocks = [text.trim()];
+  if (blocks.length === 0) {
+    blocks = [text];
   }
-
-  return rawBlocks
-    .map((block) => {
-      const { title, hints } = parseTitleAndHints(block, mode);
-      return { [answerKey]: title, hints };
-    })
-    .filter((entry) => {
-      const t = entry[answerKey];
-      return t && entry.hints.length >= 5;
-    });
+  return blocks.map((block) => parseRound(block, mode)).filter(Boolean);
 }

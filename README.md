@@ -1,53 +1,56 @@
-# Guess the Movie - React Web App
+# Guess by Hints
 
-A movie guessing game converted from React Native to React web application.
+A React web app where you guess movies or books from AI-generated hints.
 
-## Features
+## Game rules
 
-- Interactive movie guessing game with hints
-- Score tracking and statistics
-- Local storage for persistent data
-- Responsive design with gradient backgrounds
-- Integration with Google Gemini (via Vercel serverless proxy) for movie generation
-- Normalization of guesses to make sure all correct guesses are recognized
+- Pick movies or books. Each round hides one title and starts with a single hard hint.
+- Reveal up to 5 hints. Each one gives more away than the last.
+- You have 3 wrong guesses per round.
+- A correct guess scores 30 points, minus 5 per hint shown (including the first) and 5 per wrong guess.
+- After 3 wrong guesses the title is revealed and your score starts over.
+- Score and stats last until you leave the game or reload the page. They are not saved.
 
 ## Setup
+
+Requires Node 20.
 
 1. Install dependencies:
 
    ```bash
    npm install
+   npm install --prefix app
    ```
 
-2. Create a `.env` file based on `.env.example`:
+2. Create `app/.env` and add your Gemini API key as `GEMINI_API_KEY`:
 
    ```bash
-   cp .env.example .env
+   cp app/.env.example app/.env
    ```
 
-3. Add your Gemini API key to the `.env` file:
+3. Start the development server:
 
-   ```
-   REACT_APP_GEMINI_API_KEY=your_actual_api_key_here
-   ```
-
-4. Start the development server:
    ```bash
-   npm start
+   npm start --prefix app
    ```
 
-## Technologies Used
+To play without an API key, add `?demo=1` to the URL, e.g. `/movie?demo=1`.
 
-- React 18
-- React Router DOM
-- Styled Components
-- Axios (for API calls)
-- Google Gemini API
+## Checks
 
-## Game Rules
+```bash
+npm run check
+npm test --prefix app
+```
 
-- Guess the movie based on hints
-- Start with the most challenging hint, get easier hints as you progress
-- Score: 30 points minus 5 points per hint used
-- You have 3 guesses per movie
-- Stats are saved locally in your browser
+## How the API key is protected
+
+The browser only asks `/api/gemini` for a movie or book round. The server function in `api/gemini.js` writes the prompt and adds the key, so the key never reaches the browser and the endpoint cannot be used for other prompts.
+
+## Deployment
+
+The app deploys to Vercel from the repository root. Set `GEMINI_API_KEY` in the project's environment variables, and add a Vercel Firewall rate limit for `/api/gemini` to protect your quota.
+
+## Technologies
+
+React 18, React Router, styled-components, Axios, Google Gemini API, Vercel Functions

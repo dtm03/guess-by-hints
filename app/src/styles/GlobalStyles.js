@@ -5,7 +5,7 @@ export const Container = styled.div`
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  justify-content: ${(props) => props.justifyContent || "flex-start"};
+  justify-content: flex-start;
   align-items: center;
   position: relative;
   overflow: hidden;
@@ -52,29 +52,6 @@ export const GamePlayColumn = styled.div`
   box-sizing: border-box;
 `;
 
-export const Title = styled.div`
-  font-size: 64px;
-  font-weight: 800;
-  color: #fff;
-  font-family: "Mulish", sans-serif;
-  text-align: center;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-
-  @media (max-width: 480px) {
-    font-size: 24px;
-  }
-`;
-
-export const Score = styled.h1`
-  font-size: clamp(2rem, 8vw, 3rem);
-  font-weight: 800;
-  color: #d5d0cd;
-  font-family: "Mulish", sans-serif;
-  margin: 0 0 4px;
-  line-height: 1;
-  flex-shrink: 0;
-`;
-
 export const RemainingGuesses = styled.p`
   font-size: 14px;
   color: #d5d0cd;
@@ -117,8 +94,6 @@ export const AnswerReveal = styled.p`
   }
 `;
 
-export const MovieReveal = AnswerReveal;
-
 export const HintList = styled.div`
   width: 100%;
   display: flex;
@@ -142,7 +117,6 @@ export const Hint = styled.p`
   }
 `;
 
-// Updated GuessInputContainer
 export const GuessInputContainer = styled.div`
   display: flex;
   align-items: center;
@@ -160,19 +134,18 @@ export const GuessInputContainer = styled.div`
     padding: 5px 10px 5px 16px;
     width: 80%;
     max-width: 280px;
-    min-height: 40px; /* Changed from fixed height */
-    align-items: stretch; /* Ensure both elements take full height */
+    min-height: 40px;
+    align-items: stretch;
   }
 `;
 
-// Updated Button with box-sizing and better mobile handling
 export const Button = styled.button`
-  background-color: ${(props) => props.bgColor || "#7899D4"};
+  background-color: #7899d4;
   color: #fff;
   border: none;
-  border-radius: ${(props) => props.borderRadius || "40px"};
-  padding: ${(props) => props.padding || "15px 25px"};
-  font-size: ${(props) => props.fontSize || "18px"};
+  border-radius: 40px;
+  padding: 15px 25px;
+  font-size: 18px;
   font-family:
     "Mulish",
     -apple-system,
@@ -180,11 +153,11 @@ export const Button = styled.button`
     sans-serif;
   font-weight: 800;
   cursor: pointer;
-  margin-top: ${(props) => props.marginTop || "40px"};
+  margin-top: 40px;
   transition: background-color 0.3s ease;
-  box-sizing: border-box; /* Added this */
-  flex-shrink: 0; /* Prevent button from shrinking */
-  align-self: center; /* Explicit alignment */
+  box-sizing: border-box;
+  flex-shrink: 0;
+  align-self: center;
 
   &:hover {
     opacity: 0.9;
@@ -195,14 +168,13 @@ export const Button = styled.button`
   }
 
   @media (max-width: 480px) {
-    padding: 10px 20px 10px 20px; /* Slightly reduced to fit better */
+    padding: 10px 20px 10px 20px;
     font-size: 14px;
-    min-width: 60px; /* Reduced from 100px */
+    min-width: 60px;
   }
 `;
 
-// Updated GuessInput with better mobile handling
-export const GuessInput = styled.input`
+export const TextInput = styled.input`
   flex: 1;
   font-size: 16px;
   color: #738296;
@@ -296,31 +268,6 @@ export const StatItem = styled.div`
   text-align: center;
   min-width: 0;
 
-  &.title-with-icon {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-
-    @media (max-width: 480px) {
-      gap: 6px;
-    }
-
-    img {
-      @media (max-width: 768px) {
-        width: 60px !important;
-        height: 60px !important;
-        margin-right: 8px !important;
-      }
-
-      @media (max-width: 480px) {
-        width: 40px !important;
-        height: 40px !important;
-        margin-right: 4px !important;
-        border-radius: 20px !important;
-      }
-    }
-  }
-
   @media (max-width: 480px) {
     gap: 1px;
     min-width: 60px;
@@ -354,19 +301,6 @@ export const StatValueScore = styled(StatValue)`
 
   @media (max-width: 480px) {
     font-size: 18px;
-  }
-`;
-
-export const StyledAvatar = styled.img`
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  display: block;
-  object-fit: cover;
-
-  @media (max-width: 480px) {
-    width: 50px;
-    height: 50px;
   }
 `;
 

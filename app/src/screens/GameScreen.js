@@ -1,17 +1,10 @@
-import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import GradientBackground from "../components/GradientBackground";
 import GuessInput from "../components/GuessInput";
-import {
-  handleNewHint,
-  takeGuess,
-  resetGame,
-  skipRound,
-} from "../utils/gameUtils";
-import { useGameState } from "../hooks/useGameState";
-import { getModeConfig } from "../config/gameModes";
-import { ROUND_BATCH_SIZE, isDemoMode } from "../api";
-import { HINTS_PER_ROUND, MAX_WRONG_GUESSES } from "../config/gameConstants";
+import { useGame } from "../hooks/useGame";
+import { GAME_MODES } from "../config/gameModes";
+import { isDemoMode } from "../api";
+import { MAX_WRONG_GUESSES, ROUND_BATCH_SIZE } from "../config/gameConstants";
 import {
   Container,
   GameMain,
@@ -36,42 +29,48 @@ import {
   DemoBanner,
 } from "../styles/GlobalStyles";
 
-export default function GameScreen({ mode = "movie" }) {
+const NEUTRAL_GRADIENT = { color1: "#134074", color2: "#7899D4" };
+const CORRECT_GRADIENT = { color1: "#C3D350", color2: "#52AA5E" };
+const WRONG_GRADIENT = { color1: "#C52233", color2: "#FF8833" };
+
+function gradientFor(isGuessCorrect) {
+  if (isGuessCorrect === null) return NEUTRAL_GRADIENT;
+  return isGuessCorrect ? CORRECT_GRADIENT : WRONG_GRADIENT;
+}
+
+function Hints({ hints }) {
+  return (
+    <HintList>
+      {hints.map((hint, index) => (
+        <Hint key={index}>
+          Hint {index + 1}: {hint}
+        </Hint>
+      ))}
+    </HintList>
+  );
+}
+
+export default function GameScreen({ mode }) {
   const demo = isDemoMode();
-  const config = getModeConfig(mode);
-  const gameState = useGameState();
-
-  useEffect(() => {
-    resetGame(true, gameState, mode);
-  }, [mode]);
-
-  const roundData = gameState.roundData;
-  const answer = roundData?.[config.answerKey];
-  const maxHints = roundData?.hints?.length ?? HINTS_PER_ROUND;
-  const hintsRevealed = gameState.hintIndex + 1;
-  const allHintsShown = gameState.hintIndex >= maxHints - 1;
-  const isLastGuess =
-    gameState.remainingNumberOfGuesses === 0 &&
-    gameState.isGuessCorrect === false;
-  const showAnswer = isLastGuess;
-  const canPlay = !showAnswer;
+  const { statLabel, skipLabel } = GAME_MODES[mode];
+  const game = useGame(mode);
+  const { roundData, hintIndex, isGuessCorrect, remainingGuesses } = game;
 
   if (!roundData) {
-    const status =
-      gameState.loadingStatus ?? "Loading your next round…";
-
     return (
       <LoadingContainer>
-        <GradientBackground color1="#134074" color2="#7899D4" />
-        <LoadingMessage key={status}>{status}</LoadingMessage>
+        <GradientBackground {...NEUTRAL_GRADIENT} />
+        <LoadingMessage key={game.loadingStatus}>
+          {game.loadingStatus}
+        </LoadingMessage>
         <LoadingSubtext>
           We load {ROUND_BATCH_SIZE} rounds per AI request. You play through
           those first; the next batch starts only when the queue is empty.
           {!demo && (
             <>
               {" "}
-              Designing without API? Open{" "}
-              <code>?demo=1</code> (e.g. /movie?demo=1).
+              Designing without API? Open <code>?demo=1</code> (e.g.
+              /movie?demo=1).
             </>
           )}
         </LoadingSubtext>
@@ -79,24 +78,13 @@ export default function GameScreen({ mode = "movie" }) {
     );
   }
 
+  const { title, hints } = roundData;
+  const hintsRevealed = hintIndex + 1;
+  const showAnswer = remainingGuesses === 0 && isGuessCorrect === false;
+
   return (
     <Container>
-      <GradientBackground
-        color1={
-          gameState.isGuessCorrect === null
-            ? "#134074"
-            : gameState.isGuessCorrect
-            ? "#C3D350"
-            : "#C52233"
-        }
-        color2={
-          gameState.isGuessCorrect === null
-            ? "#7899D4"
-            : gameState.isGuessCorrect
-            ? "#52AA5E"
-            : "#FF8833"
-        }
-      />
+      <GradientBackground {...gradientFor(isGuessCorrect)} />
 
       {demo && (
         <DemoBanner>
@@ -106,84 +94,50 @@ export default function GameScreen({ mode = "movie" }) {
 
       <StatsBar>
         <StatItem>
-          <StatLabel>{config.statLabel}</StatLabel>
-          <StatValue>{gameState.itemsGuessed}</StatValue>
+          <StatLabel>{statLabel}</StatLabel>
+          <StatValue>{game.itemsGuessed}</StatValue>
         </StatItem>
         <StatItem>
           <StatLabel>Points</StatLabel>
-          <StatValueScore>{gameState.score}</StatValueScore>
+          <StatValueScore>{game.score}</StatValueScore>
         </StatItem>
         <StatItem>
           <StatLabel>Rounds Played</StatLabel>
-          <StatValue>{gameState.roundsPlayed}</StatValue>
+          <StatValue>{game.roundsPlayed}</StatValue>
         </StatItem>
       </StatsBar>
 
       <GameMain>
         {showAnswer ? (
-          <AnswerReveal>You should have guessed: {answer}</AnswerReveal>
+          <>
+            <AnswerReveal>You should have guessed: {title}</AnswerReveal>
+            <Hints hints={hints} />
+          </>
         ) : (
-          <GameStatus>
-            <RemainingGuesses>
-              Wrong guesses left: {gameState.remainingNumberOfGuesses} /{" "}
-              {MAX_WRONG_GUESSES}
-            </RemainingGuesses>
-            <HintsMeta>
-              Hints revealed: {hintsRevealed} / {maxHints}
-            </HintsMeta>
-          </GameStatus>
-        )}
-
-        {canPlay && (
-          <GamePlayColumn>
-            <GuessInput
-              guess={gameState.guess}
-              setGuess={gameState.setGuess}
-              takeGuess={() => takeGuess(gameState, mode)}
-            />
-
-            <HintList>
-              {roundData.hints
-                ?.slice(0, hintsRevealed)
-                .filter((hint) => hint?.trim())
-                .map((hint, index) => (
-                  <Hint key={index}>
-                    Hint {index + 1}: {hint}
-                  </Hint>
-                ))}
-            </HintList>
-
-            <ButtonGroup>
-              {!allHintsShown && (
-                <Button
-                  onClick={() =>
-                    handleNewHint(
-                      gameState.hintIndex,
-                      gameState.setHintIndex,
-                      roundData.hints
-                    )
-                  }
-                >
-                  New Hint
-                </Button>
-              )}
-              <Button onClick={() => skipRound(gameState, mode)}>
-                {config.skipLabel}
-              </Button>
-            </ButtonGroup>
-          </GamePlayColumn>
-        )}
-
-        {showAnswer && (
-          <HintList>
-            {roundData.hints
-              ?.filter((hint) => hint?.trim())
-              .map((hint, index) => (
-                <Hint key={index}>
-                  Hint {index + 1}: {hint}
-                </Hint>
-              ))}
-          </HintList>
+          <>
+            <GameStatus>
+              <RemainingGuesses>
+                Wrong guesses left: {remainingGuesses} / {MAX_WRONG_GUESSES}
+              </RemainingGuesses>
+              <HintsMeta>
+                Hints revealed: {hintsRevealed} / {hints.length}
+              </HintsMeta>
+            </GameStatus>
+            <GamePlayColumn>
+              <GuessInput
+                guess={game.guess}
+                setGuess={game.setGuess}
+                takeGuess={game.takeGuess}
+              />
+              <Hints hints={hints.slice(0, hintsRevealed)} />
+              <ButtonGroup>
+                {hintsRevealed < hints.length && (
+                  <Button onClick={game.revealHint}>New Hint</Button>
+                )}
+                <Button onClick={game.skipRound}>{skipLabel}</Button>
+              </ButtonGroup>
+            </GamePlayColumn>
+          </>
         )}
       </GameMain>
 

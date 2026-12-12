@@ -1,8 +1,7 @@
-/** Fixed rounds for UI work — no API calls. */
 export const DEMO_ROUNDS = {
   movie: [
     {
-      movie: "The Matrix",
+      title: "The Matrix",
       hints: [
         "A simulated reality hides a darker truth.",
         "Red pill or blue pill.",
@@ -12,7 +11,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      movie: "Jurassic Park",
+      title: "Jurassic Park",
       hints: [
         "Island amusement venture with ancient DNA.",
         "Life finds a way.",
@@ -22,7 +21,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      movie: "Titanic",
+      title: "Titanic",
       hints: [
         "Luxury liner meets ice in the Atlantic.",
         "A sketch of a necklace becomes a memory.",
@@ -32,7 +31,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      movie: "The Lion King",
+      title: "The Lion King",
       hints: [
         "Circle of life on the savanna.",
         "A prince flees after a tragedy at the gorge.",
@@ -42,7 +41,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      movie: "Forrest Gump",
+      title: "Forrest Gump",
       hints: [
         "A box of chocolates guides philosophy.",
         "Bench conversations in Savannah.",
@@ -52,7 +51,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      movie: "Inception",
+      title: "Inception",
       hints: [
         "Ideas planted through layered sleep.",
         "A spinning top tests reality.",
@@ -62,7 +61,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      movie: "The Godfather",
+      title: "The Godfather",
       hints: [
         "An Italian-American family business in New York.",
         "A wedding opens with favors asked.",
@@ -72,7 +71,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      movie: "Back to the Future",
+      title: "Back to the Future",
       hints: [
         "A clock tower and 1.21 gigawatts matter.",
         "Teen meets his parents as teenagers.",
@@ -84,7 +83,7 @@ export const DEMO_ROUNDS = {
   ],
   book: [
     {
-      book: "Harry Potter and the Philosopher's Stone",
+      title: "Harry Potter and the Philosopher's Stone",
       hints: [
         "A boy learns he is not ordinary on his eleventh birthday.",
         "Platform hidden between regular train tracks.",
@@ -94,7 +93,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      book: "1984",
+      title: "1984",
       hints: [
         "Big Brother watches a dystopian superstate.",
         "Newspeak shrinks thought.",
@@ -104,7 +103,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      book: "The Great Gatsby",
+      title: "The Great Gatsby",
       hints: [
         "Green light across the bay symbolizes longing.",
         "Jazz Age parties on Long Island.",
@@ -114,7 +113,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      book: "To Kill a Mockingbird",
+      title: "To Kill a Mockingbird",
       hints: [
         "A Southern town faces racial injustice.",
         "A lawyer defends a wrongfully accused man.",
@@ -124,7 +123,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      book: "Pride and Prejudice",
+      title: "Pride and Prejudice",
       hints: [
         "Marriage and manners among the English gentry.",
         "First impressions mislead a sharp-tongued heroine.",
@@ -134,7 +133,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      book: "The Hobbit",
+      title: "The Hobbit",
       hints: [
         "A comfort-loving halfling leaves the Shire.",
         "Thirteen dwarves and a wizard knock on the door.",
@@ -144,7 +143,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      book: "The Catcher in the Rye",
+      title: "The Catcher in the Rye",
       hints: [
         "Teen alienation in post-war New York.",
         "Expelled prep school student wanders the city.",
@@ -154,7 +153,7 @@ export const DEMO_ROUNDS = {
       ],
     },
     {
-      book: "The Hunger Games",
+      title: "The Hunger Games",
       hints: [
         "Televised death match for district tribute.",
         "Girl volunteers to save her sister.",

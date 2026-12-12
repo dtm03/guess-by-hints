@@ -1,4 +1,4 @@
-import React from "react";
+import { Fragment } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import HomePage from "./screens/HomePage";
 import GameScreen from "./screens/GameScreen";
@@ -10,8 +10,22 @@ export default function App() {
       <div className="App">
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/movie" element={<GameScreen mode="movie" />} />
-          <Route path="/book" element={<GameScreen mode="book" />} />
+          <Route
+            path="/movie"
+            element={
+              <Fragment key="movie">
+                <GameScreen mode="movie" />
+              </Fragment>
+            }
+          />
+          <Route
+            path="/book"
+            element={
+              <Fragment key="book">
+                <GameScreen mode="book" />
+              </Fragment>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

@@ -1,16 +1,8 @@
-// Normalize movie titles for better matching
-export const normalizeTitle = (title) => {
-  return title
+export const normalizeTitle = (title) =>
+  title
     .toLowerCase()
-    .replace(/^(the|a|an)\s+/i, '') // Remove articles at the beginning
-    .replace(/[^a-zA-Z0-9]/g, '') // Remove all non-alphanumeric characters
-    .trim();
-};
+    .replace(/^(the|a|an)\s+/, "")
+    .replace(/[^a-z0-9]/g, "");
 
-// Check if two titles match using normalized comparison
-export const titlesMatch = (guess, movieTitle) => {
-  const normalizedGuess = normalizeTitle(guess);
-  const normalizedTitle = normalizeTitle(movieTitle);
-  
-  return normalizedGuess === normalizedTitle;
-};
+export const titlesMatch = (guess, title) =>
+  normalizeTitle(guess) === normalizeTitle(title);

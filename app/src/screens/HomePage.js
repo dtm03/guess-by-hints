@@ -1,6 +1,6 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import GradientBackground from "../components/GradientBackground";
+import sherlock from "../assets/sherlock.png";
 import { GAME_MODES } from "../config/gameModes";
 import { HINTS_PER_ROUND, MAX_WRONG_GUESSES } from "../config/gameConstants";
 import {
@@ -18,10 +18,7 @@ export default function HomePage() {
   return (
     <HomeContainer>
       <GradientBackground color1="#134074" color2="#7899D4" />
-      <HomeLogo
-        src={require("../assets/sherlock.png")}
-        alt="Guess by hints"
-      />
+      <HomeLogo src={sherlock} alt="Guess by hints" />
       <HomeTitle>Guess by hints</HomeTitle>
       <HowTo>
         <HowToList>
