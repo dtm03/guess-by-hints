@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import GradientBackground from "../components/GradientBackground";
 import GuessInput from "../components/GuessInput";
 import { useGame } from "../hooks/useGame";
@@ -86,12 +86,6 @@ export default function GameScreen({ mode }) {
     <Container>
       <GradientBackground {...gradientFor(isGuessCorrect)} />
 
-      {demo && (
-        <DemoBanner>
-          Demo mode — sample data, no API. Score still stacks across rounds.
-        </DemoBanner>
-      )}
-
       <StatsBar>
         <StatItem>
           <StatLabel>{statLabel}</StatLabel>
@@ -106,6 +100,12 @@ export default function GameScreen({ mode }) {
           <StatValue>{game.roundsPlayed}</StatValue>
         </StatItem>
       </StatsBar>
+
+      {demo && (
+        <DemoBanner>
+          Demo mode — sample data, no API. Score still stacks across rounds.
+        </DemoBanner>
+      )}
 
       <GameMain>
         {showAnswer ? (

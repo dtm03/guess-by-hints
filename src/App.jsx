@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import HomePage from "./screens/HomePage";
 import GameScreen from "./screens/GameScreen";
 import "./App.css";

@@ -1,14 +1,22 @@
-import styled from "styled-components";
+import styled, { css } from "styled-components";
+
+const glassPanel = css`
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 16px;
+`;
 
 export const Container = styled.div`
   height: 100vh;
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
   align-items: center;
   position: relative;
   overflow: hidden;
+  color: #fff;
 `;
 
 export const GameMain = styled.main`
@@ -22,12 +30,11 @@ export const GameMain = styled.main`
   align-items: center;
   min-height: 0;
   overflow-y: auto;
-  padding: 88px 16px 64px;
+  padding: 16px 16px 64px;
   box-sizing: border-box;
-  -webkit-overflow-scrolling: touch;
 
   @media (max-width: 480px) {
-    padding: 72px 12px 56px;
+    padding: 12px 12px 56px;
   }
 `;
 
@@ -55,7 +62,6 @@ export const GamePlayColumn = styled.div`
 export const RemainingGuesses = styled.p`
   font-size: 14px;
   color: #d5d0cd;
-  font-family: "Mulish", sans-serif;
   font-weight: 600;
   margin: 0;
   flex-shrink: 0;
@@ -65,32 +71,20 @@ export const RemainingGuesses = styled.p`
   }
 `;
 
-export const HintsMeta = styled.p`
-  font-size: 14px;
-  color: #d5d0cd;
-  font-family: "Mulish", sans-serif;
+export const HintsMeta = styled(RemainingGuesses)`
   font-weight: 400;
-  margin: 0;
   opacity: 0.95;
-  flex-shrink: 0;
-
-  @media (max-width: 480px) {
-    font-size: 13px;
-  }
 `;
 
 export const AnswerReveal = styled.p`
   margin: 12px 0 20px;
   font-size: 18px;
-  color: #fff;
-  font-family: "Mulish", sans-serif;
   font-weight: 700;
   text-align: center;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
 
   @media (max-width: 480px) {
     font-size: 16px;
-    margin-top: 12px;
   }
 `;
 
@@ -99,15 +93,12 @@ export const HintList = styled.div`
   display: flex;
   flex-direction: column;
   gap: clamp(12px, 2.8vh, 20px);
-  margin: 0;
   flex-shrink: 0;
 `;
 
 export const Hint = styled.p`
   font-size: clamp(14px, 2vh, 16px);
   margin: 0;
-  color: #fff;
-  font-family: "Mulish", sans-serif;
   text-align: center;
   line-height: 1.45;
   padding: 0 12px;
@@ -117,23 +108,21 @@ export const Hint = styled.p`
   }
 `;
 
-export const GuessInputContainer = styled.div`
+export const GuessForm = styled.form`
   display: flex;
   align-items: center;
   border: 1px solid #d5d0cd;
   padding: 5px 5px 5px 24px;
   border-radius: 40px;
   background-color: #fff;
-  margin: 0 12px;
-  width: 90%;
-  max-width: 400px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 360px;
   flex-shrink: 0;
 
   @media (max-width: 480px) {
-    margin: 0 12px;
     padding: 5px 10px 5px 16px;
-    width: 80%;
-    max-width: 280px;
+    max-width: 290px;
     min-height: 40px;
     align-items: stretch;
   }
@@ -146,16 +135,10 @@ export const Button = styled.button`
   border-radius: 40px;
   padding: 15px 25px;
   font-size: 18px;
-  font-family:
-    "Mulish",
-    -apple-system,
-    BlinkMacSystemFont,
-    sans-serif;
+  font-family: inherit;
   font-weight: 800;
   cursor: pointer;
-  margin-top: 40px;
-  transition: background-color 0.3s ease;
-  box-sizing: border-box;
+  margin: 0;
   flex-shrink: 0;
   align-self: center;
 
@@ -168,7 +151,7 @@ export const Button = styled.button`
   }
 
   @media (max-width: 480px) {
-    padding: 10px 20px 10px 20px;
+    padding: 10px 20px;
     font-size: 14px;
     min-width: 60px;
   }
@@ -176,13 +159,10 @@ export const Button = styled.button`
 
 export const TextInput = styled.input`
   flex: 1;
+  min-width: 0;
   font-size: 16px;
   color: #738296;
-  font-family:
-    "Mulish",
-    -apple-system,
-    BlinkMacSystemFont,
-    sans-serif;
+  font-family: inherit;
   border: none;
   outline: none;
   background: transparent;
@@ -208,8 +188,6 @@ export const LoadingContainer = styled(Container)`
 export const LoadingMessage = styled.p`
   margin: 0 24px;
   max-width: 28rem;
-  color: #fff;
-  font-family: "Mulish", sans-serif;
   font-size: clamp(1rem, 3.5vw, 1.2rem);
   font-weight: 600;
   line-height: 1.5;
@@ -221,7 +199,6 @@ export const LoadingSubtext = styled.p`
   margin: 16px 24px 0;
   max-width: 26rem;
   color: #d5d0cd;
-  font-family: "Mulish", sans-serif;
   font-size: 0.9rem;
   line-height: 1.45;
   text-align: center;
@@ -230,10 +207,8 @@ export const LoadingSubtext = styled.p`
 `;
 
 export const StatsBar = styled.div`
-  position: absolute;
-  top: 12px;
-  left: 16px;
-  right: 16px;
+  align-self: stretch;
+  margin: 12px 16px 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -242,19 +217,14 @@ export const StatsBar = styled.div`
   backdrop-filter: blur(10px);
   border-radius: 40px;
   padding: 8px 24px;
-  color: #fff;
-  font-family: "Mulish", sans-serif;
   font-weight: 600;
   font-size: 14px;
-  z-index: 10;
 
   @media (max-width: 480px) {
     padding: 6px 16px;
     font-size: 11px;
     border-radius: 28px;
-    top: 8px;
-    left: 10px;
-    right: 10px;
+    margin: 8px 10px 0;
   }
 `;
 
@@ -263,7 +233,6 @@ export const StatItem = styled.div`
   flex: 1;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 2px;
   text-align: center;
   min-width: 0;
@@ -277,18 +246,12 @@ export const StatItem = styled.div`
 export const StatLabel = styled.span`
   font-size: 12px;
   opacity: 0.8;
-  text-align: center;
   white-space: nowrap;
-
-  @media (max-width: 480px) {
-    font-size: 12px;
-  }
 `;
 
 export const StatValue = styled.span`
   font-size: 16px;
   font-weight: 800;
-  text-align: center;
 
   @media (max-width: 480px) {
     font-size: 14px;
@@ -307,11 +270,9 @@ export const StatValueScore = styled(StatValue)`
 export const ButtonGroup = styled.div`
   display: flex;
   gap: 12px;
-  margin: 0;
   flex-shrink: 0;
 
   button {
-    margin-top: 0 !important;
     padding: 12px 20px;
     font-size: 16px;
   }
@@ -349,8 +310,6 @@ export const HomeLogo = styled.img`
 export const HomeTitle = styled.h1`
   font-size: clamp(2rem, 6vw, 3.5rem);
   font-weight: 800;
-  color: #fff;
-  font-family: "Mulish", sans-serif;
   text-align: center;
   margin: 0 0 12px;
   z-index: 1;
@@ -358,15 +317,11 @@ export const HomeTitle = styled.h1`
 `;
 
 export const HowTo = styled.section`
+  ${glassPanel}
   width: min(100%, 28rem);
   margin: 0 0 28px;
   padding: 14px 18px;
-  box-sizing: border-box;
   z-index: 1;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 16px;
 
   @media (max-width: 480px) {
     margin-bottom: 16px;
@@ -378,10 +333,8 @@ export const HowToList = styled.ol`
   margin: 0;
   padding-left: 1.25rem;
   color: #f3f0ee;
-  font-family: "Mulish", sans-serif;
   font-size: 0.95rem;
   line-height: 1.45;
-  text-align: left;
 
   li + li {
     margin-top: 8px;
@@ -401,22 +354,17 @@ export const ModeGrid = styled.div`
 `;
 
 export const ModeCard = styled.div`
+  ${glassPanel}
   display: flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
   aspect-ratio: 1;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 16px;
-  box-sizing: border-box;
   padding: 8px;
   color: #fff;
   transition:
     transform 0.2s ease,
     background 0.2s ease;
-  cursor: pointer;
 
   &:hover {
     transform: translateY(-4px);
@@ -425,31 +373,23 @@ export const ModeCard = styled.div`
 `;
 
 export const ModeCardIcon = styled.span`
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: clamp(2.25rem, 7vw, 3rem);
   line-height: 1;
 `;
 
 export const DemoBanner = styled.div`
-  position: absolute;
-  top: 52px;
-  left: 16px;
-  right: 16px;
-  z-index: 12;
+  align-self: stretch;
+  margin: 8px 16px 0;
   padding: 8px 14px;
   border-radius: 12px;
   background: rgba(0, 0, 0, 0.35);
-  color: #fff;
-  font-family: "Mulish", sans-serif;
   font-size: 12px;
   font-weight: 600;
   text-align: center;
   line-height: 1.35;
 
   @media (max-width: 480px) {
-    top: 44px;
+    margin: 6px 10px 0;
     font-size: 11px;
   }
 `;
@@ -458,10 +398,8 @@ export const BackLink = styled.a`
   position: absolute;
   bottom: 24px;
   left: 24px;
-  top: auto;
   z-index: 11;
   color: #fff;
-  font-family: "Mulish", sans-serif;
   font-size: 14px;
   text-decoration: none;
   opacity: 0.9;

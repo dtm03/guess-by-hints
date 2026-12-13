@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import GradientBackground from "../components/GradientBackground";
 import sherlock from "../assets/sherlock.png";
 import { GAME_MODES } from "../config/gameModes";

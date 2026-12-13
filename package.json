@@ -1,22 +1,36 @@
 {
   "name": "guess-by-hints",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "npm run build --prefix app",
-    "vercel-build": "npm install --prefix app && npm run build --prefix app",
+    "start": "vite",
+    "build": "vite build",
+    "test": "vitest run",
     "lint": "eslint . --quiet",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck"
   },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router": "^7.18.7",
+    "styled-components": "^5.3.9"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
+    "happy-dom": "^21.0.4",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

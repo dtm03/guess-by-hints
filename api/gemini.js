@@ -35,7 +35,7 @@ const REQUESTS = new Map([
   ["single", { prompt: singlePrompt, temperature: 0.7, maxOutputTokens: 1024 }],
 ]);
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
@@ -76,4 +76,4 @@ module.exports = async function handler(req, res) {
     console.error("Error calling Gemini API:", error.message);
     return res.status(502).json({ error: "Failed to call Gemini API" });
   }
-};
+}

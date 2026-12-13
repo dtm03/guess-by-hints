@@ -1,16 +1,17 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import axios from "axios";
 import App from "./App";
 import { DEMO_ROUNDS } from "./data/demoRounds";
 
-jest.mock("axios", () => ({ __esModule: true, default: { post: jest.fn() } }));
+vi.mock("axios", () => ({ default: { post: vi.fn() } }));
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 let container;
 let root;
 
-const advance = (ms) => act(async () => jest.advanceTimersByTime(ms));
+const advance = (ms) => act(async () => vi.advanceTimersByTime(ms));
 
 const open = async (path) => {
   window.history.pushState({}, "", path);
@@ -48,7 +49,7 @@ const currentTitle = () =>
   ).title;
 
 beforeEach(() => {
-  jest.useFakeTimers();
+  vi.useFakeTimers();
   axios.post.mockReset();
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -58,7 +59,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 test("counts a correct guess once when it is submitted twice", async () => {

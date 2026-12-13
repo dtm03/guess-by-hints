@@ -19,7 +19,7 @@ async function askGemini(mode, kind) {
 
 export function isDemoMode() {
   return (
-    process.env.REACT_APP_DEMO_MODE === "true" ||
+    import.meta.env.VITE_DEMO_MODE === "true" ||
     new URLSearchParams(window.location.search).get("demo") === "1"
   );
 }
@@ -129,7 +129,7 @@ export async function getRound(mode, onStatus, signal) {
   const retriedRound = await tryGetRound(mode, onStatus, signal);
   if (!retriedRound) {
     onStatus(
-      "Could not load a round. Add ?demo=1 to the URL for offline sample data, or check app/.env.",
+      "Could not load a round. Add ?demo=1 to the URL for offline sample data, or check .env.",
     );
   }
   return retriedRound;

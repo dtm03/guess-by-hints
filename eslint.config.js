@@ -6,10 +6,9 @@ import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["**/build"]),
+  globalIgnores(["dist"]),
   {
-    files: ["app/src/**/*.js"],
-    ignores: ["app/src/setupProxy.js"],
+    files: ["src/**/*.{js,jsx}"],
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
@@ -17,20 +16,13 @@ export default defineConfig([
       reactRefresh.configs.vite,
     ],
     languageOptions: {
-      globals: { ...globals.browser, process: "readonly" },
+      globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
   {
-    files: ["app/src/**/*.test.js"],
-    languageOptions: { globals: { ...globals.jest, ...globals.node } },
-  },
-  {
-    files: ["api/*.js", "app/src/setupProxy.js"],
+    files: ["api/*.js", "vite.config.js", "src/**/*.test.*"],
     extends: [js.configs.recommended],
-    languageOptions: {
-      sourceType: "commonjs",
-      globals: globals.node,
-    },
+    languageOptions: { globals: globals.node },
   },
 ]);

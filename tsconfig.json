@@ -9,10 +9,9 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
-    "types": ["./app/node_modules/react-scripts"],
-    "noUncheckedSideEffectImports": false,
+    "types": ["vite/client", "node"],
     "skipLibCheck": true
   },
-  "include": ["app/src", "api"],
-  "exclude": ["**/*.test.js"]
+  "include": ["src", "api"],
+  "exclude": ["**/*.test.*"]
 }
